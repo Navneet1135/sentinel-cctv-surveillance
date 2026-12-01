@@ -1,0 +1,33 @@
+# Virtual Environments
+venv/
+env/
+ENV/
+.venv/
+
+# Python cache & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+
+# Django files
+*.sqlite3
+db.sqlite3-journal
+staticfiles/
+media/
+
+# Dynamic data & logs
+python/dataset/
+python/data/alerts/*.jpg
+python/data/faces/*
+!python/data/faces/.gitkeep
+*.log
+.env.local
+
+# IDE / OS metadata
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db

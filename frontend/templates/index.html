@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>Sentinel CCTV - Django Surveillance Platform</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dashboard-body">
+
+  <!-- Top Navbar -->
+  <header class="navbar">
+    <div class="nav-left">
+      <div class="logo">
+        <i class="fa-solid fa-shield-halved"></i>
+      </div>
+      <div>
+        <span class="brand-title">SENTINEL</span>
+        <span class="live-badge"><span class="dot"></span> SYSTEM LIVE (Django &bull; IEEE AIMLA 2024)</span>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <div class="pill"><i class="fa-solid fa-video"></i> Cameras: <strong id="camCount">0</strong></div>
+      <div class="pill"><i class="fa-solid fa-bell"></i> Alerts: <strong id="alertCount">0</strong></div>
+      <div class="user-pill"><i class="fa-solid fa-circle-user"></i> {{ user_name }}</div>
+      <a href="/logout/" class="btn-logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+    </div>
+  </header>
+
+  <main class="dashboard-container">
+
+    <!-- Stat Cards Row -->
+    <section class="stats-grid">
+      <!-- Stat 1 -->
+      <div class="stat-card success">
+        <div class="stat-info">
+          <span class="stat-label">ACTIVE FEEDS</span>
+          <span class="stat-value" id="statFeeds">0 / 0</span>
+        </div>
+        <div class="stat-icon"><i class="fa-solid fa-video"></i></div>
+      </div>
+
+      <!-- Stat 2 -->
+      <div class="stat-card success">
+        <div class="stat-info">
+          <span class="stat-label">SECURITY SHIELD</span>
+          <span class="stat-value">Operational</span>
+        </div>
+        <div class="stat-icon"><i class="fa-solid fa-shield-check"></i></div>
+      </div>
+
+      <!-- Stat 3 -->
+      <div class="stat-card danger">
+        <div class="stat-info">
+          <span class="stat-label">CRITICAL ALERTS</span>
+          <span class="stat-value" id="statCritical">0</span>
+        </div>
+        <div class="stat-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      </div>
+
+      <!-- Stat 4: Acoustic Sound Shield (Paper Sec 2.15) -->
+      <div class="stat-card warning">
+        <div class="stat-info">
+          <span class="stat-label">ACOUSTIC SHIELD</span>
+          <span class="stat-value" id="statAudio" style="font-size: 0.95rem;">Monitoring (Normal)</span>
+          <button id="btnTestAudio" class="btn-test-glass">Test Glass Break</button>
+        </div>
+        <div class="stat-icon"><i class="fa-solid fa-volume-high"></i></div>
+      </div>
+    </section>
+
+    <!-- Collapsible 1: Connect New CCTV Stream -->
+    <div class="collapsible-card">
+      <div class="collapsible-header" onclick="toggleDrawer('streamDrawer')">
+        <div class="drawer-title">
+          <i class="fa-solid fa-video text-secondary"></i>
+          <div>
+            <strong>Connect New CCTV Stream</strong>
+            <small>Add a camera stream url to begin scanning and security monitoring</small>
+          </div>
+        </div>
+        <i class="fa-solid fa-plus toggle-icon" id="streamDrawerIcon"></i>
+      </div>
+      <div class="collapsible-body" id="streamDrawer" style="display: none;">
+        <form id="formAddCamera" class="stream-form">
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label>Camera Name</label>
+              <input type="text" id="camName" placeholder="e.g. Entrance Gate" required>
+            </div>
+            <div class="form-group flex-2">
+              <label>Stream URL (<strong>0</strong> Webcam, <strong>sample:demo.mp4</strong>, or <strong>dataset:suspicious/1.mp4</strong>)</label>
+              <input type="text" id="camUrl" placeholder="0 or sample:demo.mp4 or dataset:suspicious/1.mp4" required>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Connect Camera</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Collapsible 2: Authorised People -->
+    <div class="collapsible-card">
+      <div class="collapsible-header" onclick="toggleDrawer('facesDrawer')">
+        <div class="drawer-title">
+          <i class="fa-solid fa-user-group text-secondary"></i>
+          <div>
+            <strong>Authorised People</strong>
+            <small>Enrolled faces are never treated as intruders. Everyone else is "unknown".</small>
+          </div>
+        </div>
+        <i class="fa-solid fa-plus toggle-icon" id="facesDrawerIcon"></i>
+      </div>
+      <div class="collapsible-body" id="facesDrawer" style="display: none;">
+        <div class="faces-manager-layout">
+          <!-- Enroll Face Form -->
+          <form id="formAddFace" class="face-enroll-form">
+            <h4><i class="fa-solid fa-user-plus"></i> Enrol New Person</h4>
+            <div class="form-group">
+              <label>Person's Name</label>
+              <input type="text" id="faceName" placeholder="e.g. Navneet" required>
+            </div>
+            <div class="form-group">
+              <label>Upload 2–5 Front Photos</label>
+              <input type="file" id="facePhotos" multiple accept="image/*" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-upload"></i> Enrol Person</button>
+          </form>
+
+          <!-- List Enrolled Faces -->
+          <div class="enrolled-faces-list">
+            <h4><i class="fa-solid fa-id-card"></i> Enrolled Faces</h4>
+            <div id="enrolledFacesContainer" class="enrolled-tags">
+              <span class="text-muted">Loading authorised people...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Collapsible 3: AI Models & Detection Settings (Django ORM) -->
+    <div class="collapsible-card">
+      <div class="collapsible-header" onclick="toggleDrawer('modelsDrawer')">
+        <div class="drawer-title">
+          <i class="fa-solid fa-brain text-secondary"></i>
+          <div>
+            <strong>AI Models &amp; Detection Settings</strong>
+            <small>Inspect trained Deep Learning models &amp; configure real-time detection thresholds</small>
+          </div>
+        </div>
+        <i class="fa-solid fa-plus toggle-icon" id="modelsDrawerIcon"></i>
+      </div>
+      <div class="collapsible-body" id="modelsDrawer" style="display: none;">
+        <div class="faces-manager-layout">
+          <form id="formDetectionSettings" class="face-enroll-form">
+            <h4><i class="fa-solid fa-sliders"></i> Detection Thresholds &amp; Toggles</h4>
+            <div class="form-group">
+              <label>Suspicious Behavior Threshold (<span id="lblSusThresh">0.70</span>)</label>
+              <input type="range" id="inpSusThresh" min="0.30" max="0.95" step="0.05" value="0.70">
+            </div>
+            <div class="form-group">
+              <label>Face Recognition Distance Limit (<span id="lblFaceThresh">70</span>)</label>
+              <input type="range" id="inpFaceThresh" min="40" max="110" step="5" value="70">
+            </div>
+            <div class="form-group settings-checks">
+              <label><input type="checkbox" id="chkBehavior" checked> LRCN Behavior Analysis</label>
+              <label><input type="checkbox" id="chkMask" checked> Mask Compliance CNN</label>
+              <label><input type="checkbox" id="chkAudio" checked> Acoustic Mel-128 Classifier</label>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-floppy-disk"></i> Save Settings</button>
+          </form>
+
+          <div class="enrolled-faces-list">
+            <h4><i class="fa-solid fa-microchip"></i> Registered AI Models (Trained Datasets)</h4>
+            <div id="aiModelsContainer" class="ai-models-grid">
+              <span class="text-muted">Loading trained AI models...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main 2-Column Surveillance & Threat Intelligence Layout -->
+    <div class="surveillance-layout">
+      <!-- Left: Live Surveillance Matrix -->
+      <section class="left-matrix">
+        <div class="section-header">
+          <h2><i class="fa-solid fa-video"></i> Live Surveillance Matrix</h2>
+          <button class="btn-refresh" onclick="loadDashboardData()"><i class="fa-solid fa-rotate"></i> Sync Feeds</button>
+        </div>
+
+        <div id="cameraMatrix" class="matrix-grid">
+          <!-- Filled dynamically -->
+          <div class="no-cameras-box">
+            <i class="fa-solid fa-video-slash fa-3x"></i>
+            <h3>No Cameras Connected</h3>
+            <p>Please expand the connect panel above to link your first Webcam (0) or Demo video (sample:demo.mp4).</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Security Threat Log -->
+      <section class="right-threats">
+        <div class="threat-header">
+          <h2><i class="fa-solid fa-sliders"></i> Security Threat Log</h2>
+          <input type="text" id="threatSearch" placeholder="Search threats..." oninput="filterAlerts()">
+        </div>
+
+        <div class="filter-tabs">
+          <button class="tab-btn active" onclick="setFilter('all')">All (<span id="countAll">0</span>)</button>
+          <button class="tab-btn danger" onclick="setFilter('critical')">Critical (<span id="countCrit">0</span>)</button>
+          <button class="tab-btn warning" onclick="setFilter('warning')">Warning (<span id="countWarn">0</span>)</button>
+          <button class="tab-btn info" onclick="setFilter('info')">Info (<span id="countInfo">0</span>)</button>
+        </div>
+
+        <div id="alertsContainer" class="alerts-feed">
+          <div class="empty-state">No threats detected or matching filter criteria.</div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- Paper Figure 12: Model Adaptation Modal -->
+  <div id="adaptModal" class="modal-backdrop" style="display: none;">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-user-check"></i> Model Adaptation (Figure 12)</h3>
+        <button class="modal-close" onclick="closeAdaptModal()">&times;</button>
+      </div>
+      <div class="modal-body text-center">
+        <img id="adaptImgPreview" src="" alt="Captured Face" class="adapt-face-img">
+        <h4 style="margin: 14px 0 6px 0;">Do you know this person?</h4>
+        <p class="text-muted" style="font-size: 0.85rem;">Confirming this person adds them to authorised personnel and adapts the recognition model.</p>
+        
+        <div class="form-group text-left" style="margin-top: 15px;">
+          <label>Enter Person's Name:</label>
+          <input type="text" id="adaptNameInput" placeholder="e.g. Navneet" class="w-100">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="confirmIntruderNo()">No (Unknown Intruder)</button>
+        <button class="btn btn-primary" onclick="submitAdaptYes()"><i class="fa-solid fa-check"></i> Yes, Adapt Model</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Zoom Modal -->
+  <div id="zoomModal" class="zoom-backdrop" style="display: none;" onclick="this.style.display='none'">
+    <img id="zoomImg" src="" alt="Enlarged Alert Snapshot">
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

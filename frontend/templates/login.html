@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Sentinel CCTV Surveillance</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <style>
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: #06090e;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: #0d131f;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 36px 32px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+    }
+    .auth-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      justify-content: center;
+    }
+    .auth-logo i {
+      color: #3b82f6;
+      font-size: 28px;
+    }
+    .auth-logo h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #f1f5f9;
+      letter-spacing: 0.5px;
+    }
+    .auth-subtitle {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 13px;
+      margin-top: -16px;
+      margin-bottom: 24px;
+    }
+    .auth-badge {
+      display: block;
+      text-align: center;
+      font-size: 11px;
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      padding: 4px 10px;
+      border-radius: 20px;
+      width: fit-content;
+      margin: 0 auto 20px auto;
+    }
+    .form-group {
+      margin-bottom: 18px;
+    }
+    .form-label {
+      display: block;
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    .form-control {
+      width: 100%;
+      background: #131b2e;
+      border: 1px solid #23314d;
+      border-radius: 8px;
+      padding: 11px 14px;
+      color: #f8fafc;
+      font-size: 14px;
+      box-sizing: border-box;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-control:focus {
+      border-color: #3b82f6;
+    }
+    .btn-submit {
+      width: 100%;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 10px;
+    }
+    .btn-submit:hover {
+      background: #1d4ed8;
+    }
+    .error-banner {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+    .auth-footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 13px;
+      color: #64748b;
+    }
+    .auth-footer a {
+      color: #3b82f6;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .auth-footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="auth-card">
+    <div class="auth-logo">
+      <i class="fa-solid fa-shield-halved"></i>
+      <h2>SENTINEL CCTV</h2>
+    </div>
+    <div class="auth-badge"><i class="fa-solid fa-code"></i> Django Backend &bull; IEEE AIMLA 2024</div>
+    <div class="auth-subtitle">Sign in to your private surveillance matrix</div>
+
+    {% if error %}
+      <div class="error-banner">
+        <i class="fa-solid fa-triangle-exclamation"></i> {{ error }}
+      </div>
+    {% endif %}
+
+    <form method="POST" action="/login/">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Email or Username</label>
+        <input type="text" name="email" class="form-control" placeholder="admin@cctv.local or your username" value="admin@cctv.local" required autofocus>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" name="password" class="form-control" placeholder="Enter password" value="admin123" required>
+      </div>
+
+      <button type="submit" class="btn-submit">
+        <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      Don't have an account? <a href="/register/">Register New Account</a>
+    </div>
+  </div>
+
+</body>
+</html>
